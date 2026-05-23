@@ -1,0 +1,23 @@
+{
+  "name": "Portal Clash: Batalha IA",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "EventoCombate": {
+        "$className": "RemoteEvent"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,136 @@
+<roblox version="4">
+  <Item class="ReplicatedStorage" referent="0">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="RemoteEvent" referent="1">
+      <Properties>
+        <string name="Name">EventoCombate</string>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="2">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="3">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">GerenciadorDados</string>
+          <string name="Source">local DataStoreService = game:GetService("DataStoreService")
+local BancoDeDados = DataStoreService:GetDataStore("DanDaDan_SaveSistema_v1")
+local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local moedas = Instance.new("IntValue")
+    moedas.Name = "Moedas"
+    moedas.Value = 0
+    moedas.Parent = leaderstats
+
+    local chaveJogador = "Player_" .. player.UserId
+    local dadosSalvos
+    local sucesso, erro = pcall(function()
+        dadosSalvos = BancoDeDados:GetAsync(chaveJogador)
+    end)
+
+    if sucesso and dadosSalvos then
+        moedas.Value = dadosSalvos.Moedas or 0
+        print("Dados carregados com sucesso para: " .. player.Name)
+    else
+        print("Nenhum dado encontrado para: " .. player.Name .. ". Criando novo save.")
+    end
+end)</string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">GerenciadorGamepass</string>
+          <string name="Source"><![CDATA[local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+
+-- 🔴 SUBSTITUA O NÚMERO ABAIXO PELO ID DA SUA GAMEPASS SE JÁ TIVER UMA
+local GAMEPASS_ID = 00000000 
+local VELOCIDADE_BONUS = 32 -- Velocidade padrão do Roblox é 16
+
+-- Função que aplica a velocidade quando o boneco do jogador nasce (Spawnar)
+local function aoNascer(character, player)
+	local humanoid = character:WaitForChild("Humanoid")
+
+	-- Verifica se o jogador possui a Gamepass
+	local sucesso, temGamepass = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, GAMEPASS_ID)
+	end)
+
+	if sucesso and temGamepass then
+		humanoid.WalkSpeed = VELOCIDADE_BONUS
+		print(player.Name .. " nasceu com super velocidade da Gamepass!")
+	end
+end
+
+-- Quando o jogador entra no servidor
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function(character)
+		aoNascer(character, player)
+	end)
+end)
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="6">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="7">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="8">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="LocalScript" referent="9">
+          <Properties>
+            <string name="Name">CliqueAtaque</string>
+            <string name="Source">local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local EventoCombate = ReplicatedStorage:WaitForChild("EventoCombate")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local cooldown = false
+local TEMPO_COOLDOWN = 0.4 -- Tempo entre um soco e outro
+
+-- Função que deteta o clique ou toque
+UserInputService.InputBegan:Connect(function(input, processado)
+	-- Se o jogador estiver digitando no chat, ignora o clique
+	if processado then return end
+
+	-- Verifica se foi o clique do botão esquerdo do rato ou toque na tela
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if not cooldown then
+			cooldown = true
+			
+			print("Disparando ataque pelo cliente!")
+			-- Avisa o servidor que o jogador tentou atacar
+			EventoCombate:FireServer()
+			
+			task.wait(TEMPO_COOLDOWN)
+			cooldown = false
+		end
+	end
+end)</string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
